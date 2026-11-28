@@ -6,7 +6,12 @@ COPY . .
 # Install dependencies
 RUN yarn
 # Build the app
-RUN yarn build
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+RUN if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then \
+      echo "VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be provided as Docker build arguments." >&2; \
+      exit 1; \
+    fi && yarn build
 
 # Bundle static assets with nginx
 FROM nginx:1.21.0-alpine as production
